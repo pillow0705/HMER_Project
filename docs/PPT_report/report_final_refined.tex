@@ -1,0 +1,362 @@
+\documentclass[12pt, a4paper, titlepage]{ctexart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=2.3cm, right=2.3cm, top=2.5cm, bottom=2.5cm]{geometry} 
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}      
+\usetikzlibrary{calc, shapes.geometric, arrows.meta}
+\usepackage{listings}
+\usepackage{subfigure}
+
+% ------------------ 颜色与学术范定义 ------------------
+\definecolor{academicred}{RGB}{139, 0, 0}
+\definecolor{graydecor}{RGB}{100, 100, 100}
+\definecolor{codebg}{RGB}{245, 245, 245}
+
+% ------------------ 代码块样式 ------------------
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    captionpos=b
+}
+
+% ------------------ 页眉页脚装饰 ------------------
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{30pt}
+\fancyhead[L]{\small \color{graydecor} \itshape 深度学习课程大作业报告}
+\fancyhead[R]{\small \color{graydecor} HMER 模型探索与实践}
+\fancyfoot[C]{\small \thepage}
+
+\renewcommand{\headrulewidth}{0.5pt}
+
+% ------------------ 图片路径 ------------------
+\graphicspath{
+    {./results/vit_mamba_result/}
+    {./results/crohme_samples/}
+    {./docs/Architecture/}
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=academicred,
+    filecolor=academicred,
+    urlcolor=academicred,
+    citecolor=academicred,
+    pdftitle={Hybrid-Mamba HMER Project},
+}
+
+\onehalfspacing
+
+\begin{document}
+
+% ------------------ 封面 ------------------
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\large \textsc{中国科学技术大学 $\cdot$ 深度学习课程} \par}
+    \vspace{0.4cm}
+    {\hrule height 1pt}
+    \vspace{2cm}
+    
+    {\huge \bfseries 基于 CAN 架构的改进探索：\par \vspace{0.4em} 融合 Hybrid ViT 与 Mamba 的手写公式识别实验 \par}
+    \vspace{1cm}
+    {\large \itshape —— 架构迁移与效率分析 \par}
+    
+    \vspace{4cm}
+    
+    \begin{center}
+    \renewcommand{\arraystretch}{1.2}
+    \normalsize
+    \begin{tabular}{r l}
+        \textbf{学号：} & PB23000164 \\
+        \textbf{姓名：} & 常远航 \\
+        \textbf{日期：} & \today \\
+        \textbf{学院：} & 少年班学院 \\
+    \end{tabular}
+    \end{center}
+
+    \vfill
+    {\small \color{graydecor} \copyright \the\year \ Final Project Submission}
+    \vspace{1cm}
+\end{titlepage}
+
+% ------------------ 写在前面 ------------------
+\newpage
+\thispagestyle{plain}
+\section*{写在前面：设计思路与大作业心得}
+
+\vspace{1em}
+\noindent
+老师您好！
+
+在本次深度学习大作业的选题与实施过程中，我深刻体会到了构建一个可用模型的难度。受限于个人的知识储备和算力资源，想要完全从零设计一个颠覆性的全新架构是对于我以及有限的时间不切实际的。但是，我仍然想从一个科研的角度来要求自己完成这个大作业，虽然最后结果大概率不能胜过当下的SOTA，但这样能充分锻炼自己的实践能力。
+
+经过一些调研，我选择了在手写公式识别（HMER）领域具有代表性的 \textbf{CAN (Counting-Aware Network)} 作为本次实验的基点。CAN 通过引入计数模块有效解决了符号遗漏问题，是该领域非常优秀的 Baseline。在此基础上，我尝试将业界前沿的两个架构组件——\textbf{Hybrid Vision Transformer} 和 \textbf{Mamba (State Space Model)}——融入到 CAN 的框架中，以此来探究这些新架构是否能在这个经典任务上带来性能或效率上的边际提升。
+
+我希望通过借鉴CAN的counter和attention的思路，尝试设计编码器的主干网络（Backbone）和解码器的序列建模单元，亲手验证 ViT 的全局特征提取能力以及 Mamba 在推理上的线性效率优势，以及试探在该问题上的表现是否会遵从自己的想法。本报告将如实记录这一探索过程中的架构设计、数学原理及实验结果。
+
+\newpage
+
+% ------------------ 摘要 ------------------
+\newpage
+\thispagestyle{plain}
+
+\begin{center}
+    {\large \bfseries \color{academicred} 摘\quad 要}
+\end{center}
+
+\vspace{1em}
+\noindent
+手写数学公式识别（HMER）作为序列生成领域的经典任务，因其复杂的二维结构和多变的笔迹风格而极具挑战性。现有的 CNN-RNN 和 Transformer 架构在此任务上已建立了坚实的基准。本次大作业旨在主流架构之外，探索新兴序列建模技术在 HMER 任务中的应用潜力，对比不同架构设计的特点。
+
+本次大作业借鉴 Counting-Aware Network (CAN) 框架，进行了一次架构迁移设计与验证实验。在编码器端，采用 \textbf{Hybrid Vision Transformer}，探索结合 CNN 局部特征与 ViT 全局依赖的特征提取方式；在解码器端，引入 \textbf{Mamba 状态空间模型} 替代传统的 GRU 模块，对比分析这种线性复杂度模型在latex序列生成任务中的表现与特性。
+
+最后在 CROHME 2014 数据集上的实验结果显示，该探索性模型最终达到了 \textbf{89.00\%} 的符号准确率和 \textbf{42.62\%} 的表达式准确率。实验结果表明，Mamba 架构作为一种新兴方案，在 HMER 任务上能够实现稳定收敛并取得具有竞争力的结果，为该领域的模型设计提供了新的视角与参考。
+
+\vspace{1.5em}
+\noindent \textbf{关键词：} 手写公式识别；Vision Transformer；Mamba；状态空间模型；课程实验
+
+\newpage
+\tableofcontents
+\newpage
+
+% ------------------ 正文 ------------------
+\setcounter{page}{1}
+
+\section{引言 (Introduction)}
+
+\subsection{问题背景与数据集}
+手写数学公式识别（Handwritten Mathematical Expression Recognition, HMER）旨在将手写图像转化为 LaTeX 序列。与常规 OCR 任务不同，数学公式具有复杂的\textbf{二维拓扑结构}（如嵌套的分数、根号、矩阵、上下标），这对模型理解空间关系提出了极高要求。
+
+本次实验使用 \textbf{CROHME (Competition on Recognition of Online Handwritten Mathematical Expressions)} 数据集。
+\begin{itemize}
+    \item \textbf{数据规模}：包含约 8,836 个训练样本和 986 个测试样本（CROHME 2014）。
+    \item \textbf{挑战}：样本涵盖了从简单的算术运算到复杂的积分、极限等公式，符号类别超过 100 类，且书写风格差异巨大。数据量的相对匮乏也使得在纯 Transformer 架构上训练容易陷入过拟合。
+\end{itemize}
+
+\subsection{探索方向}
+针对上述背景，本次大作业主要探索以下两个改进方向：
+\begin{enumerate}
+    \item \textbf{特征提取的互补性}：传统的 DenseNet 擅长提取局部笔画特征，而 ViT 擅长建立全局依赖。能否结合二者，在有限数据下获得更好的特征表示？
+    \item \textbf{序列建模的效率}：对于长公式，Transformer 的 Attention 机制会带来巨大的显存开销。近期提出的 Mamba 架构声称具有线性复杂度，是否能将其应用于 HMER 解码器中？
+\end{enumerate}
+
+\section{相关工作与原理 (Related Work & Principles)}
+
+本节将简要介绍实验中用到的核心模块：Vision Transformer 和 Mamba 的基本原理。
+
+\subsection{Vision Transformer (ViT)}
+ViT 将图像处理任务转化为序列处理任务。
+\begin{enumerate}
+    \item \textbf{Patch Embedding}：将输入图像 $x \in \mathbb{R}^{H \times W \times C}$ 划分为 $N$ 个固定大小的 Patch，并将每个 Patch 展平映射为向量。
+    \item \textbf{Self-Attention}：通过多头自注意力机制（MSA），每个 Patch 都能与其他所有 Patch 进行交互，从而获得全局感受野。公式如下：
+    \begin{equation}
+        \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+    \end{equation}
+\end{enumerate}
+在 HMER 任务中，这种全局交互有助于理解相距较远的符号之间的关系（比如左括号和右括号）。
+
+\subsection{Mamba (State Space Model)}
+Mamba 是一种基于状态空间模型（SSM）的新型架构，旨在结合 RNN 的推理效率和 Transformer 的建模能力。
+
+\subsubsection{从连续系统到离散化}
+Mamba 的核心是从连续系统的离散化。对于一个输入 $x(t) \in \mathbb{R}$ 和隐状态 $h(t) \in \mathbb{R}^N$，连续系统定义为：
+\begin{equation}
+    h'(t) = \mathbf{A}h(t) + \mathbf{B}x(t)
+\end{equation}
+为了在计算机上进行离散计算，引入时间步长 $\Delta$，利用零阶保持（Zero-Order Hold, ZOH）原理进行离散化推导：
+\begin{align}
+    \overline{\mathbf{A}} &= \exp(\Delta \mathbf{A}) \\
+    \overline{\mathbf{B}} &= (\Delta \mathbf{A})^{-1}(\exp(\Delta \mathbf{A}) - \mathbf{I}) \cdot \Delta \mathbf{B}
+\end{align}
+最终得到离散后的递归形式：
+\begin{equation}
+    h_t = \overline{\mathbf{A}}_t h_{t-1} + \overline{\mathbf{B}}_t x_t
+\end{equation}
+
+\subsubsection{选择性机制 (Selection Mechanism)}
+与传统 LTI（线性时不变）系统不同，Mamba 引入了\textbf{选择性机制}，即 $\mathbf{B}, \mathbf{C}, \Delta$ 均变为输入 $x_t$ 的函数。这使得模型能够根据当前输入动态调整信息流，例如在遇到无关噪声时减小 $\Delta$ 以忽略输入，在遇到关键符号时增大 $\Delta$ 以更新状态。
+
+\section{方法 (Methodology)}
+
+\subsection{整体架构设计}
+本实验构建的 \textbf{Hybrid-Mamba} 架构如图 \ref{fig:overall} 所示。整体依然遵循 Encoder-Decoder 范式，保留了 CAN 原有的 Counting Module 以辅助对齐。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{arch_detail_5.png}
+    \caption{\textbf{系统整体数据流向}：图像首先经过 Hybrid Encoder 编码为特征图（Visual Features），同时 Counting Module 预测符号数量。特征图随后被送入 Mamba Decoder，结合位置编码与 Attention 机制，自回归地生成 LaTeX Token。}
+    \label{fig:overall}
+\end{figure}
+
+\subsection{Hybrid Vision Transformer 编码器}
+为了平衡训练难度与特征表达能力，我们采用了 Hybrid 策略（具体配置参考 \texttt{vit-tiny-r-s16-p8-224}）。
+
+\begin{itemize}
+    \item \textbf{CNN Stem（前端）}：利用 ResNet 的前几层卷积提取图像的底层纹理特征。
+    \item \textbf{ViT Body（主体）}：将 CNN 的输出特征图展平为 Patch 序列，通过 12 层 Transformer Block 进行全局交互。
+    \item \textbf{数据流细节}：输入图像 $(1 \times H \times W)$ $\rightarrow$ CNN Stem $\rightarrow$ $(C \times H/16 \times W/16)$ $\rightarrow$ Patch Embedding $\rightarrow$ Transformer $\rightarrow$ Reshape $\rightarrow$ Neck $\rightarrow$ $(684 \times H' \times W')$。
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{arch_detail_1.png}
+    \caption{\textbf{Hybrid Encoder 内部结构}：展示了从 ResNet Stem 到 Transformer Block 的特征变换过程。注意这里我们利用了预训练权重来加速收敛。}
+    \label{fig:encoder_detail}
+\end{figure}
+
+\subsection{基于 Mamba 的解码器}
+解码器部分是我们实验的核心。我们将 CAN 原有的 GRU 单元替换为了基于状态空间模型（SSM）的 Mamba Block。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{arch_detail_4.png}
+    \caption{\textbf{Mamba Block 结构}：输入 Token 经过线性投影和卷积后，进入 SSM 核心模块进行状态更新。}
+    \label{fig:mamba_block}
+\end{figure}
+
+\subsubsection{解码器数据流与融合}
+如图 \ref{fig:decoder_detail} 和图 \ref{fig:fusion_detail} 所示，解码过程分为以下步骤：
+1.  \textbf{初始化}：利用 Encoder 输出的全局平均池化特征生成 Prefix Token，启动 Mamba。
+2.  \textbf{序列建模}：Mamba Block 接收上一时刻的 Embedding，更新内部状态 $h_t$。
+3.  \textbf{交叉注意力}：以 Mamba 的输出作为 Query，Encoder 的特征图作为 Key/Value，计算 Coverage Attention，聚焦图像的具体区域。
+4.  \textbf{预测生成}：将 Mamba 输出、Attention 上下文、Embedding 以及 Counting 特征进行整合，通过 Softmax 预测下一个字符。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{arch_detail_2.png}
+    \caption{\textbf{解码器细节}：展示了 Mamba 输出如何作为 Query 与 Attention 机制结合。}
+    \label{fig:decoder_detail}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{arch_detail_3.png}
+    \caption{\textbf{预测生成模块}：展示了多源特征（视觉、语义、计数）是如何汇聚以生成最终预测的。}
+    \label{fig:fusion_detail}
+\end{figure}
+
+\section{实验与分析 (Experiments)}
+
+\subsection{实验设置}
+本次实验基于 PyTorch 框架实现，主要配置如下（参考 \texttt{config.yaml}）：
+\begin{itemize}
+    \item \textbf{优化器}：Adadelta ($\rho=0.9, \epsilon=10^{-6}$)，学习率设为 1.0，配合 Cosine Decay 策略。
+    \item \textbf{模型参数}：
+    \begin{itemize}
+        \item Encoder 输出维度：684
+        \item Decoder 隐藏层维度：256
+        \item Mamba配置：d\_state=16, d\_conv=4, expand=2
+    \end{itemize}
+    \item \textbf{训练策略}：Batch Size 设为 \textbf{64}，共训练 240 Epochs。ViT 部分使用了 0.3 的 Drop Path Rate 以防止过拟合。
+\end{itemize}
+
+\subsection{实验结果分析}
+
+\subsubsection{收敛过程}
+图 \ref{fig:training_curve} 展示了模型在训练过程中的性能变化。蓝色曲线代表字符级准确率（Word Accuracy），红色曲线代表表达式级准确率（Exp Rate）。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{mamba_training_scientific.png}
+    \caption{\textbf{训练收敛曲线}：模型收敛过程平稳。最终 Word Accuracy 达到 \textbf{89.00\%}，Exp Rate 达到 \textbf{42.62\%}。考虑到 CROHME 数据集的难度，这一结果验证了架构的有效性。}
+    \label{fig:training_curve}
+\end{figure}
+
+
+
+\subsection{核心代码实现 (Implementation Details)}
+在实验过程中，我基于 \texttt{timm} 和 \texttt{mamba-ssm} 库实现了上述架构。以下是核心代码片段。
+
+\subsubsection{Hybrid Encoder 实现}
+\begin{lstlisting}[caption={Hybrid Encoder (vit-tiny-r-s16-p8-224)}]
+# models/hybrid_encoder.py
+class HybridEncoder(nn.Module):
+    def __init__(self, params):
+        super(HybridEncoder, self).__init__()
+        # 加载 timm 预训练模型
+        # backbone: vit_tiny_r_s16_p8_224
+        # r_s16: ResNet Stem with stride 16
+        self.backbone = timm.create_model(
+            'vit_tiny_r_s16_p8_224',
+            pretrained=True,
+            in_chans=1
+        )
+        
+        # 冻结 ResNet Stem 参数，防止过拟合
+        for param in self.backbone.patch_embed.backbone.parameters():
+            param.requires_grad = False
+            
+        # 投影层：将 ViT 输出维度映射到 Decoder 需要的维度
+        self.neck = nn.Sequential(
+            nn.Conv2d(192, 684, kernel_size=1, bias=False),
+            nn.BatchNorm2d(684),
+            nn.ReLU(inplace=True)
+        )
+\end{lstlisting}
+
+\subsubsection{Mamba Decoder 实现}
+\begin{lstlisting}[caption={Mamba Decoder 核心逻辑}]
+# models/decoder.py
+class MambaDecoder(nn.Module):
+    def __init__(self, params):
+        # 初始化 Mamba 核心
+        self.mamba = Mamba(
+            d_model=256,
+            d_state=16,
+            d_conv=4,
+            expand=2
+        )
+    
+    def forward(self, ...):
+        # 1. 构造输入序列：[Prefix, Token_1, ..., Token_t]
+        input_seq = torch.cat([prefix_token, word_embeddings], dim=1)
+        
+        # 2. Mamba 序列建模 (一次性处理整个序列)
+        mamba_out = self.mamba(input_seq)
+        
+        # 3. 逐时间步进行 Attention 和 预测
+        for i in range(num_steps):
+            hidden = mamba_out[:, i, :]
+            # Cross-Attention: Query=Mamba_Hidden, Key=CNN_Features
+            context, alpha = self.attention(hidden, cnn_features, ...)
+            # 融合并预测
+            out = self.fusion(hidden, context, embedding, counting)
+\end{lstlisting}
+
+\section{总结 (Conclusion)}
+本次大作业尝试将 Hybrid ViT 与 Mamba 架构应用于手写公式识别任务。虽然受限于算力和调参经验，最终的绝对准确率可能未达到最顶尖的 SOTA 水平，但实验过程验证了以下几点：
+\begin{enumerate}
+    \item \textbf{架构可行性}：证明了利用 Mamba 替代 RNN 进行 HMER 解码在工程上是完全可行的，且收敛稳定。
+    \item \textbf{混合建模优势}：Hybrid Encoder 确实能在一定程度上缓解纯 ViT 对大数据的依赖，适合 CROHME 这种中等规模数据集。
+\end{enumerate}
+这一探索性工作加深了我对模型数据流动，架构设计，对接等等的能力，我认为对我来讲是一次非常宝贵的实践！
+
+\newpage
+% ------------------ 参考文献 ------------------
+\begin{thebibliography}{99}
+    \bibitem{Li2022} Li, B., et al. (2022). \textit{When Counting Meets HMER: Counting-Aware Network}. ECCV.
+    \bibitem{Gu2023} Gu, A., \& Dao, T. (2023). \textit{Mamba: Linear-Time Sequence Modeling with Selective State Spaces}. arXiv preprint arXiv:2312.00752.
+    \bibitem{Dosovitskiy2021} Dosovitskiy, A., et al. (2021). \textit{An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale}. ICLR.
+\end{thebibliography}
+
+\end{document}

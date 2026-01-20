@@ -1,0 +1,1 @@
+formulaire020-equation056	\frac { 1 } { 1 - x } = \sum _ { i = 0 } ^ { n } x ^ { i } + \frac { x ^ { n + 1 } } { 1 - x }

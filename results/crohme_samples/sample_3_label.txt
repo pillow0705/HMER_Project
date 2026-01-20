@@ -1,0 +1,1 @@
+formulaire004-equation047	f ( x ) = \sum _ { n = - \infty } ^ { \infty } a _ { n } = x ^ { \alpha _ { n } }

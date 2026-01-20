@@ -1,0 +1,1 @@
+formulaire026-equation071	f ( x _ { 1 } ) \leq f ( x _ { 2 } )

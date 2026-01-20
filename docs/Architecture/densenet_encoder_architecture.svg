@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1800" height="450" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.5"/>
+      <feOffset dx="1" dy="1" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <style>
+      .box { stroke: #333; stroke-width: 2; filter: url(#shadow); }
+      .box-blue   { fill: #e1f5fe; }
+      .box-yellow { fill: #fff9c4; }
+      .box-green  { fill: #e8f5e9; }
+      .box-purple { fill: #f3e5f5; }
+      
+      .text-main  { font-family: 'Segoe UI', Arial, sans-serif; font-size: 17px; font-weight: 800; fill: #111; pointer-events: none; letter-spacing: 0.1px; }
+      .text-sub   { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 600; fill: #444; pointer-events: none; }
+      .text-data  { font-family: 'Consolas', 'Courier New', monospace; font-size: 15px; font-weight: 800; fill: #C62828; pointer-events: none; }
+      
+      .title      { font-family: 'Segoe UI', Arial, sans-serif; font-size: 30px; font-weight: 900; fill: #222; letter-spacing: 0.5px; }
+
+      .conn-line { fill: none; stroke: #444; stroke-width: 2.2; }
+      .dense-link { fill: none; stroke: #43A047; stroke-width: 1.5; stroke-dasharray: 4,3; opacity: 0.7; }
+    </style>
+
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#444" />
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#43A047" />
+    </marker>
+  </defs>
+
+  <rect width="1800" height="450" fill="#ffffff"/>
+
+  <!-- 标题 -->
+  <text x="900" y="60" class="title" text-anchor="middle">DenseNet Encoder Architecture</text>
+
+  <!-- ==========================================
+       主流程 (Y=180, Box Width=180)
+       ========================================== -->
+
+  <!-- 1. Input Image -->
+  <g transform="translate(50, 180)">
+    <rect width="180" height="110" rx="10" class="box box-blue"/>
+    <text x="90" y="45" class="text-main" text-anchor="middle">Input Image</text>
+    <text x="90" y="80" class="text-data" text-anchor="middle">1 × H × W</text>
+  </g>
+
+  <!-- 2. Initial Block -->
+  <g transform="translate(260, 180)">
+    <rect width="180" height="110" rx="10" class="box box-purple"/>
+    <text x="90" y="45" class="text-main" text-anchor="middle">Initial Block</text>
+    <text x="90" y="80" class="text-data" text-anchor="middle">48 × H/4 × W/4</text>
+  </g>
+
+  <!-- 3. Dense Block 1 -->
+  <g transform="translate(470, 180)">
+    <rect width="180" height="110" rx="10" class="box box-yellow"/>
+    <text x="90" y="35" class="text-main" text-anchor="middle">Dense Block 1</text>
+    <text x="90" y="58" class="text-sub" text-anchor="middle">16 Layers</text>
+    <text x="90" y="85" class="text-data" text-anchor="middle">432 × H/4 × W/4</text>
+  </g>
+
+  <!-- 4. Transition 1 -->
+  <g transform="translate(680, 180)">
+    <rect width="180" height="110" rx="10" class="box box-green"/>
+    <text x="90" y="45" class="text-main" text-anchor="middle">Transition 1</text>
+    <text x="90" y="80" class="text-data" text-anchor="middle">216 × H/8 × W/8</text>
+  </g>
+
+  <!-- 5. Dense Block 2 -->
+  <g transform="translate(890, 180)">
+    <rect width="180" height="110" rx="10" class="box box-yellow"/>
+    <text x="90" y="35" class="text-main" text-anchor="middle">Dense Block 2</text>
+    <text x="90" y="58" class="text-sub" text-anchor="middle">16 Layers</text>
+    <text x="90" y="85" class="text-data" text-anchor="middle">600 × H/8 × W/8</text>
+  </g>
+
+  <!-- 6. Transition 2 -->
+  <g transform="translate(1100, 180)">
+    <rect width="180" height="110" rx="10" class="box box-green"/>
+    <text x="90" y="45" class="text-main" text-anchor="middle">Transition 2</text>
+    <text x="90" y="80" class="text-data" text-anchor="middle">300 × H/16 × W/16</text>
+  </g>
+
+  <!-- 7. Dense Block 3 -->
+  <g transform="translate(1310, 180)">
+    <rect width="180" height="110" rx="10" class="box box-yellow"/>
+    <text x="90" y="35" class="text-main" text-anchor="middle">Dense Block 3</text>
+    <text x="90" y="58" class="text-sub" text-anchor="middle">16 Layers</text>
+    <text x="90" y="85" class="text-data" text-anchor="middle">684 × H/16 × W/16</text>
+  </g>
+
+  <!-- 8. Output -->
+  <g transform="translate(1520, 180)">
+    <rect width="180" height="110" rx="10" class="box box-blue"/>
+    <text x="90" y="45" class="text-main" text-anchor="middle">Encoder Output</text>
+    <text x="90" y="80" class="text-data" text-anchor="middle">684 × H' × W'</text>
+  </g>
+
+  <!-- ==========================================
+       连线
+       ========================================== -->
+  <g fill="none">
+    <path d="M 230 235 L 260 235" class="conn-line" marker-end="url(#arrow)"/>
+    <path d="M 440 235 L 470 235" class="conn-line" marker-end="url(#arrow)"/>
+    <path d="M 650 235 L 680 235" class="conn-line" marker-end="url(#arrow)"/>
+    <path d="M 860 235 L 890 235" class="conn-line" marker-end="url(#arrow)"/>
+    <path d="M 1070 235 L 1100 235" class="conn-line" marker-end="url(#arrow)"/>
+    <path d="M 1280 235 L 1310 235" class="conn-line" marker-end="url(#arrow)"/>
+    <path d="M 1490 235 L 1520 235" class="conn-line" marker-end="url(#arrow)"/>
+
+    <!-- 示意 Dense Connection -->
+    <path d="M 480 180 Q 560 130 640 180" class="dense-link" marker-end="url(#arrow-green)"/>
+    <path d="M 900 180 Q 980 130 1060 180" class="dense-link" marker-end="url(#arrow-green)"/>
+    <path d="M 1320 180 Q 1400 130 1480 180" class="dense-link" marker-end="url(#arrow-green)"/>
+    
+    <text x="560" y="145" font-family="Segoe UI" font-size="13" font-weight="bold" fill="#43A047" text-anchor="middle" opacity="0.8">dense concat</text>
+    <text x="980" y="145" font-family="Segoe UI" font-size="13" font-weight="bold" fill="#43A047" text-anchor="middle" opacity="0.8">dense concat</text>
+    <text x="1400" y="145" font-family="Segoe UI" font-size="13" font-weight="bold" fill="#43A047" text-anchor="middle" opacity="0.8">dense concat</text>
+  </g>
+
+</svg>

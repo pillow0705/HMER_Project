@@ -1,0 +1,1 @@
+formulaire030-equation000	1 5 4 + 1 3 \leq 1 6 7

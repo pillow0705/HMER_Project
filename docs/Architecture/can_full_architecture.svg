@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="1400" height="700" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 阴影滤镜 -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dx="2" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <style>
+      .box-light { fill: #ffffff; stroke: #333; stroke-width: 2; }
+      .box-yellow { fill: #fffacd; stroke: #333; stroke-width: 2; }
+      .box-blue { fill: #e3f2fd; stroke: #333; stroke-width: 2; }
+      .box-green { fill: #e8f5e9; stroke: #333; stroke-width: 2; }
+      .box-pink { fill: #ffebee; stroke: #333; stroke-width: 2; }
+      .box-purple { fill: #f3e5f5; stroke: #333; stroke-width: 2; }
+      .box-frozen { fill: #ffcccc; stroke: #c62828; stroke-width: 2; stroke-dasharray: 4,4; }
+      .text-main { font-family: Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #000; }
+      .text-small { font-family: Arial, sans-serif; font-size: 13px; fill: #333; }
+      .text-math { font-family: 'Times New Roman', serif; font-size: 14px; fill: #000; font-style: italic; }
+      .text-frozen { font-family: Arial, sans-serif; font-size: 12px; fill: #c62828; font-weight: bold; }
+      .conn-line { fill: none; stroke: #555; stroke-width: 1.5; }
+      .conn-dash { fill: none; stroke: #888; stroke-width: 1.5; stroke-dasharray: 5,3; }
+    </style>
+
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333" />
+    </marker>
+    <marker id="arrow-dash" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#888" />
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#d32f2f" />
+    </marker>
+  </defs>
+
+  <rect width="1400" height="700" fill="#ffffff"/>
+
+  <!-- 总标题 -->
+  <text x="700" y="30" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle">CAN: Counting-Aware Network Architecture</text>
+
+  <!-- ==================== ENCODER 部分 (反向：右到左) ==================== -->
+  <g id="encoder" transform="translate(50, 20)">
+    <!-- 标题 -->
+    <text x="650" y="50" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">Hybrid Vision Transformer Encoder</text>
+
+    <!-- Input (右边) -->
+    <rect x="1020" y="90" width="80" height="50" rx="5" class="box-light" filter="url(#shadow)"/>
+    <text x="1060" y="110" class="text-main" text-anchor="middle">Input</text>
+    <text x="1060" y="128" class="text-small" text-anchor="middle">1×H×W</text>
+
+    <!-- ResNet Stem (FROZEN) -->
+    <rect x="870" y="75" width="110" height="80" rx="5" class="box-frozen" filter="url(#shadow)"/>
+    <text x="925" y="95" class="text-main" text-anchor="middle">ResNet</text>
+    <text x="925" y="112" class="text-main" text-anchor="middle">Stem</text>
+    <text x="925" y="130" class="text-frozen" text-anchor="middle">FROZEN</text>
+    <text x="925" y="145" class="text-small" text-anchor="middle">stride=16</text>
+
+    <!-- Patch Projection -->
+    <rect x="720" y="85" width="110" height="60" rx="5" class="box-yellow" filter="url(#shadow)"/>
+    <text x="775" y="108" class="text-main" text-anchor="middle">Patch</text>
+    <text x="775" y="125" class="text-main" text-anchor="middle">Projection</text>
+    <text x="775" y="140" class="text-small" text-anchor="middle">→192-dim</text>
+
+    <!-- Add CLS Token -->
+    <rect x="600" y="95" width="80" height="40" rx="5" class="box-green" filter="url(#shadow)"/>
+    <text x="640" y="115" class="text-main" text-anchor="middle">+CLS</text>
+    <text x="640" y="130" class="text-small" text-anchor="middle">Token</text>
+
+    <!-- Transformer Blocks ×12 -->
+    <rect x="420" y="70" width="140" height="90" rx="5" class="box-blue" filter="url(#shadow)"/>
+    <text x="490" y="92" class="text-main" text-anchor="middle">Transformer</text>
+    <text x="490" y="110" class="text-main" text-anchor="middle">Blocks</text>
+    <text x="490" y="128" class="text-small" text-anchor="middle">×12 Layers</text>
+    <text x="490" y="145" class="text-small" text-anchor="middle">192-dim, 3 heads</text>
+
+    <!-- Remove CLS -->
+    <rect x="300" y="95" width="80" height="40" rx="5" class="box-green" filter="url(#shadow)"/>
+    <text x="340" y="115" class="text-main" text-anchor="middle">-CLS</text>
+    <text x="340" y="130" class="text-small" text-anchor="middle">Token</text>
+
+    <!-- Projection -->
+    <rect x="150" y="85" width="110" height="60" rx="5" class="box-yellow" filter="url(#shadow)"/>
+    <text x="205" y="108" class="text-main" text-anchor="middle">Projection</text>
+    <text x="205" y="125" class="text-small" text-anchor="middle">Conv 1×1</text>
+    <text x="205" y="140" class="text-small" text-anchor="middle">192→512</text>
+
+    <!-- 输出 (左边) - 分成两个 -->
+    <rect x="30" y="70" width="80" height="40" rx="5" class="box-blue" filter="url(#shadow)"/>
+    <text x="70" y="85" class="text-main" text-anchor="middle">Visual</text>
+    <text x="70" y="100" class="text-small" text-anchor="middle">512×HW</text>
+
+    <rect x="30" y="130" width="80" height="40" rx="5" class="box-green" filter="url(#shadow)"/>
+    <text x="70" y="145" class="text-main" text-anchor="middle">Counting</text>
+    <text x="70" y="160" class="text-small" text-anchor="middle">111</text>
+
+    <!-- 主流程箭头 (反向：← ) -->
+    <line x1="1020" y1="115" x2="980" y2="115" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <line x1="870" y1="115" x2="830" y2="115" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <line x1="720" y1="115" x2="680" y2="115" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <line x1="600" y1="115" x2="560" y2="115" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <line x1="420" y1="115" x2="380" y2="115" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <line x1="300" y1="115" x2="260" y2="115" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+    <!-- Projection到两个输出 -->
+    <line x1="150" y1="115" x2="130" y2="115" stroke="#333" stroke-width="2.5"/>
+    <line x1="130" y1="115" x2="130" y2="90" stroke="#333" stroke-width="2.5"/>
+    <line x1="130" y1="115" x2="130" y2="150" stroke="#333" stroke-width="2.5"/>
+    <line x1="130" y1="90" x2="110" y2="90" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <line x1="130" y1="150" x2="110" y2="150" stroke="#333" stroke-width="2.5" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- ==================== DECODER 部分 (Mamba Attention) ==================== -->
+  <g id="decoder" transform="translate(0, 260)">
+    <!-- 标题更新 -->
+    <text x="700" y="40" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle">Mamba-based Attention Decoder Architecture</text>
+
+    <g transform="translate(0, 20)">
+        <!-- Input Column -->
+        <g transform="translate(30, 80)">
+          <rect width="110" height="60" rx="8" class="box box-blue"/>
+          <text x="55" y="25" class="text-main" text-anchor="middle">CNN</text>
+          <text x="55" y="45" class="text-small" text-anchor="middle">Features</text>
+        </g>
+        <g transform="translate(30, 170)">
+          <rect width="110" height="50" rx="8" class="box box-yellow"/>
+          <text x="55" y="20" class="text-main" text-anchor="middle">Counting</text>
+          <text x="55" y="38" class="text-small" text-anchor="middle">Preds</text>
+        </g>
+        <g transform="translate(30, 250)">
+          <rect width="110" height="50" rx="8" class="box box-green"/>
+          <text x="55" y="20" class="text-main" text-anchor="middle">Labels</text>
+          <text x="55" y="38" class="text-small" text-anchor="middle">B×T</text>
+        </g>
+
+        <!-- Initialization Column -->
+        <g transform="translate(190, 80)">
+          <rect width="100" height="60" rx="8" class="box box-purple"/>
+          <text x="50" y="25" class="text-main" text-anchor="middle">Feature</text>
+          <text x="50" y="45" class="text-small" text-anchor="middle">Conv+Pos</text>
+        </g>
+        <g transform="translate(190, 170)">
+          <rect width="100" height="50" rx="8" class="box box-pink"/>
+          <text x="50" y="20" class="text-main" text-anchor="middle">Init Hidden</text>
+          <text x="50" y="38" class="text-small" text-anchor="middle">AvgPool</text>
+        </g>
+        <g transform="translate(190, 250)">
+          <rect width="100" height="50" rx="8" class="box box-yellow"/>
+          <text x="50" y="20" class="text-main" text-anchor="middle">Counting</text>
+          <text x="50" y="38" class="text-small" text-anchor="middle">Linear</text>
+        </g>
+        <g transform="translate(190, 320)">
+          <rect width="100" height="50" rx="8" class="box box-green"/>
+          <text x="50" y="20" class="text-main" text-anchor="middle">Embedding</text>
+          <text x="50" y="38" class="text-small" text-anchor="middle">111→256</text>
+        </g>
+    </g>
+
+    <!-- Core Process Area -->
+    <g transform="translate(0, 20)">
+        <!-- [Mamba Block] 替代了 GRU Cell -->
+        <g transform="translate(340, 180)">
+          <rect width="110" height="70" rx="8" class="box box-blue" style="stroke: #1976d2; stroke-width: 2;"/>
+          <text x="55" y="25" class="text-main" text-anchor="middle">Mamba Block</text>
+          <text x="55" y="45" class="text-small" text-anchor="middle">d_model=256</text>
+          <text x="55" y="60" class="text-math" text-anchor="middle" font-size="11">hₜ = Āhₜ₋₁ + B̄eₜ</text>
+        </g>
+
+        <!-- Attention and Coverage remains same -->
+        <g transform="translate(500, 80)">
+          <rect width="140" height="90" rx="8" class="box box-purple"/>
+          <text x="70" y="25" class="text-main" text-anchor="middle">Attention</text>
+          <text x="70" y="45" class="text-small" text-anchor="middle">Query = Linear(hₜ)</text>
+          <text x="70" y="62" class="text-small" text-anchor="middle">α = softmax(score)</text>
+          <text x="70" y="78" class="text-small" text-anchor="middle">context = Σ αᵢfᵢ</text>
+        </g>
+        <g transform="translate(500, 210)">
+          <rect width="140" height="50" rx="8" class="box box-pink"/>
+          <text x="70" y="20" class="text-main" text-anchor="middle">Coverage</text>
+          <text x="70" y="38" class="text-small" text-anchor="middle">Accumulated α</text>
+        </g>
+    </g>
+
+    <!-- Fusion Area (保持平行布局) -->
+    <g transform="translate(0, 20)">
+        <g transform="translate(690, 110)">
+          <rect width="95" height="50" rx="8" class="box box-green"/>
+          <text x="47.5" y="20" class="text-main" text-anchor="middle">Context</text>
+          <text x="47.5" y="38" class="text-small" text-anchor="middle">Linear(ctx)</text>
+        </g>
+        <g transform="translate(690, 180)">
+          <rect width="95" height="50" rx="8" class="box box-green"/>
+          <text x="47.5" y="20" class="text-main" text-anchor="middle">State</text>
+          <text x="47.5" y="38" class="text-small" text-anchor="middle">Linear(hₜ)</text>
+        </g>
+        <g transform="translate(690, 250)">
+          <rect width="95" height="50" rx="8" class="box box-yellow"/>
+          <text x="47.5" y="20" class="text-main" text-anchor="middle">Count Ctx</text>
+          <text x="47.5" y="38" class="text-small" text-anchor="middle">Linear</text>
+        </g>
+        <g transform="translate(690, 320)">
+          <rect width="95" height="50" rx="8" class="box box-green"/>
+          <text x="47.5" y="20" class="text-main" text-anchor="middle">Embed</text>
+          <text x="47.5" y="38" class="text-small" text-anchor="middle">Linear(eₜ)</text>
+        </g>
+
+        <!-- Summation -->
+        <g transform="translate(860, 215)">
+          <circle cx="0" cy="0" r="28" fill="#fff" stroke="#444" stroke-width="1.5" filter="url(#shadow)"/>
+          <text x="0" y="-3" font-size="20" font-weight="bold" text-anchor="middle">Σ</text>
+          <text x="0" y="14" class="text-small" font-size="11" text-anchor="middle">Add</text>
+        </g>
+    </g>
+
+    <!-- Output Area -->
+    <g transform="translate(0, 20)">
+        <g transform="translate(950, 180)">
+          <rect width="110" height="70" rx="8" class="box box-blue"/>
+          <text x="55" y="25" class="text-main" text-anchor="middle">Word</text>
+          <text x="55" y="42" class="text-main" text-anchor="middle">Convert</text>
+          <text x="55" y="58" class="text-small" text-anchor="middle">Linear→111</text>
+        </g>
+        <g transform="translate(1110, 160)">
+          <rect width="110" height="60" rx="8" class="box box-purple"/>
+          <text x="55" y="20" class="text-main" text-anchor="middle">Word Probs</text>
+          <text x="55" y="40" class="text-small" text-anchor="middle">B×T×111</text>
+        </g>
+        <g transform="translate(1110, 240)">
+          <rect width="110" height="60" rx="8" class="box box-pink"/>
+          <text x="55" y="20" class="text-main" text-anchor="middle">Alphas</text>
+          <text x="55" y="40" class="text-small" text-anchor="middle">B×T×HW</text>
+        </g>
+    </g>
+
+    <!-- Connections (保持整齐平行) -->
+    <g fill="none" transform="translate(0, 20)">
+      <path d="M 140 110 L 190 110" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 140 120 C 160 120, 160 195, 182 195" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 140 195 C 160 195, 160 275, 182 275" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 140 275 C 160 275, 160 345, 182 345" class="conn-line" marker-end="url(#arrow)"/>
+
+      <path d="M 290 195 C 310 195, 310 215, 332 215" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 290 345 C 315 345, 315 235, 332 235" class="conn-line" marker-end="url(#arrow)"/>
+
+      <path d="M 290 110 L 492 110" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 450 200 C 470 200, 470 140, 492 140" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 570 210 L 570 178" class="conn-dash" marker-end="url(#arrow-dash)"/>
+
+      <!-- 横向平行长连接 -->
+      <path d="M 640 125 C 660 125, 660 135, 682 135" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 450 220 C 550 220, 550 205, 682 205" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 290 275 L 682 275" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 290 345 L 682 345" class="conn-line" marker-end="url(#arrow)"/>
+
+      <!-- 汇聚 -->
+      <path d="M 785 135 C 820 135, 830 190, 845 200" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 785 205 L 824 210" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 785 275 C 820 275, 830 240, 845 230" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 785 345 C 840 345, 840 250, 850 240" class="conn-line" marker-end="url(#arrow)"/>
+
+      <path d="M 888 215 L 942 215" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 1060 205 C 1080 205, 1090 190, 1102 190" class="conn-line" marker-end="url(#arrow)"/>
+      <path d="M 640 150 C 700 150, 700 80, 900 80 C 1050 80, 1050 270, 1102 270" class="conn-dash" marker-end="url(#arrow-dash)"/>
+
+      <!-- Mamba 循环说明 -->
+      <path d="M 395 180 Q 395 150 420 150 Q 445 150 445 180" class="conn-dash" marker-end="url(#arrow-dash)"/>
+      <text x="420" y="145" class="text-small" text-anchor="middle" font-size="11">Recurrent SSM Loop</text>
+    </g>
+
+    <text x="700" y="440" style="font-family: Arial, sans-serif; font-size: 12px; fill: #777;" text-anchor="middle">Autoregressive Decoder with Mamba SSM + Coverage Attention + Counting-Aware Context Fusion</text>
+  </g>
+
+  <!-- ==================== 红色连接箭头 (Encoder输出 → Decoder输入) ==================== -->
+  <!-- Visual Features 下箭头 -->
+  <line x1="120" y1="200" x2="120" y2="360" stroke="#d32f2f" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <text x="140" y="280" style="font-family: Arial, sans-serif; font-size: 13px; fill: #d32f2f; font-weight: bold;">Visual</text>
+
+  <!-- Counting 下箭头 -->
+  <line x1="120" y1="260" x2="120" y2="270" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="120" y1="270" x2="85" y2="270" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="85" y1="270" x2="85" y2="450" stroke="#d32f2f" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <text x="100" y="355" style="font-family: Arial, sans-serif; font-size: 13px; fill: #d32f2f; font-weight: bold;">Counting</text>
+
+</svg>
